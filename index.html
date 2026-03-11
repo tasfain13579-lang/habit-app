@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="A Habit Maker"/>
+<meta name="theme-color" content="#c9a227"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<title>A Habit Maker</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --gold:#c9a227; --gold2:#e8c547;
+  --gold-bg:rgba(201,162,39,0.12);
+  --gold-border:rgba(201,162,39,0.25);
+  --bg:#080810; --bg2:#0f0f1c; --bg3:#16162a;
+  --text:#f0ece3; --dim:#8a8070; --muted:#45423c;
+  --border:rgba(255,255,255,0.07);
+  --r:14px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg); color:var(--text);
+  overscroll-behavior:none;
+  user-select:none;
+}
+
+/* BG GRID */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(201,162,39,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(201,162,39,.025) 1px,transparent 1px);
+  background-size:40px 40px;pointer-events:none;z-index:0;
+}
+
+/* ============ SCREENS ============ */
+.screen{position:fixed;inset:0;z-index:1;overflow-y:auto;overflow-x:hidden;display:none;flex-direction:column;}
+.screen.active{display:flex;}
+
+/* ============ ONBOARDING ============ */
+#s-onboard{
+  padding: calc(var(--safe-top) + 48px) 20px calc(var(--safe-bottom) + 60px);
+  align-items:stretch;
+}
+
+.logo{text-align:center;margin-bottom:40px;}
+.logo-flame{font-size:54px;display:block;animation:float 3s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.logo-title{
+  font-family:'Playfair Display',serif;font-size:clamp(34px,9vw,54px);
+  font-weight:900;letter-spacing:-1px;
+  background:linear-gradient(135deg,#f0ece3 30%,var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.logo-sub{margin-top:8px;font-size:13px;color:var(--dim);font-weight:300;letter-spacing:.3px;}
+
+.quote{
+  background:var(--gold-bg);border:1px solid var(--gold-border);
+  border-left:3px solid var(--gold);border-radius:10px;
+  padding:14px 18px;margin-bottom:32px;
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:13.5px;color:var(--gold);line-height:1.65;
+}
+
+.sec-label{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;font-weight:600;}
+.cat-block{margin-bottom:24px;}
+.chips{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{
+  display:flex;align-items:center;gap:6px;
+  padding:9px 14px;border-radius:50px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,0.03);
+  color:#b0a890;font-size:13px;font-weight:500;
+  cursor:pointer;transition:all .18s;
+}
+.chip:active{transform:scale(.96);}
+.chip.on{
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border-color:transparent;color:#0a0800;font-weight:700;
+  box-shadow:0 3px 14px rgba(201,162,39,.35);
+}
+
+.custom-toggle{
+  background:none;border:1px dashed rgba(201,162,39,.35);
+  border-radius:50px;padding:9px 15px;
+  color:var(--gold);font-size:13px;cursor:pointer;
+  font-family:'DM Sans',sans-serif;transition:all .2s;
+}
+.custom-row{display:flex;gap:8px;margin-top:10px;}
+.custom-inp{
+  flex:1;padding:11px 15px;border-radius:50px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.03);
+  color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;
+  transition:border .2s;
+}
+.custom-inp:focus{outline:none;border-color:var(--gold);}
+.custom-inp::placeholder{color:var(--muted);}
+.btn-add{
+  padding:11px 18px;border-radius:50px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border:none;color:#0a0800;
+  font-weight:700;font-size:13px;cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+}
+.btn-cancel{
+  padding:11px 14px;border-radius:50px;
+  background:rgba(255,255,255,.04);border:1px solid var(--border);
+  color:var(--muted);cursor:pointer;font-size:13px;
+}
+
+.sel-count{text-align:center;font-size:13px;color:var(--muted);min-height:18px;margin-bottom:12px;}
+.start-btn{
+  width:100%;padding:17px;border-radius:var(--r);
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border:none;color:#0a0800;
+  font-family:'Playfair Display',serif;font-size:20px;font-weight:700;
+  cursor:pointer;transition:all .3s;
+  box-shadow:0 4px 22px rgba(201,162,39,.3);
+  letter-spacing:.2px;
+}
+.start-btn:active{transform:scale(.98);}
+.start-btn:disabled{background:rgba(255,255,255,.06);color:var(--muted);box-shadow:none;}
+
+/* ============ TRACKER ============ */
+#s-track{flex-direction:column;padding-top:0;}
+
+.hdr{
+  position:sticky;top:0;z-index:50;
+  background:rgba(8,8,16,.93);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding: calc(var(--safe-top) + 14px) 20px 12px;
+  flex-shrink:0;
+}
+.hdr-top{display:flex;justify-content:space-between;align-items:flex-start;}
+.hdr-date{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:2px;}
+.hdr-title{
+  font-family:'Playfair Display',serif;font-size:22px;font-weight:900;
+  background:linear-gradient(135deg,#f0ece3,var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.score-num{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--gold);}
+.score-lbl{font-size:9px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;text-align:right;}
+.prog-wrap{margin-top:10px;height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .7s cubic-bezier(.4,0,.2,1);}
+
+/* TABS */
+.tabs{
+  display:flex;gap:2px;
+  padding:12px 16px 0;flex-shrink:0;
+}
+.tab{
+  flex:1;padding:10px 4px;border:none;
+  background:rgba(255,255,255,.03);
+  border-radius:10px 10px 0 0;
+  color:var(--muted);font-family:'DM Sans',sans-serif;
+  font-weight:600;font-size:11px;cursor:pointer;
+  border-bottom:2px solid transparent;transition:all .2s;
+}
+.tab.on{color:var(--gold);border-bottom-color:var(--gold);background:var(--gold-bg);}
+
+/* SCROLL AREA */
+.scroll-area{
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+}
+.scroll-area::-webkit-scrollbar{display:none;}
+
+/* TAB PANELS */
+.panel{display:none;padding:16px 16px calc(var(--safe-bottom) + 80px);}
+.panel.on{display:block;}
+
+/* NOTIF BANNER */
+.notif-banner{
+  display:flex;justify-content:space-between;align-items:center;
+  background:var(--gold-bg);border:1px solid var(--gold-border);
+  border-radius:12px;padding:12px 14px;margin-bottom:16px;
+  gap:10px;
+}
+.notif-banner span{font-size:12px;color:var(--gold);flex:1;line-height:1.4;}
+.notif-enable{
+  padding:7px 14px;border-radius:20px;
+  background:var(--gold);border:none;
+  color:#0a0800;font-size:12px;font-weight:700;
+  cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;flex-shrink:0;
+}
+
+/* HABIT ROWS */
+.habit-row{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 8px;border-radius:12px;
+  border-left:3px solid transparent;transition:all .2s;
+}
+.habit-row.done{background:rgba(201,162,39,.05);border-left-color:var(--gold);}
+.chk{
+  width:30px;height:30px;flex-shrink:0;border-radius:50%;
+  border:2px solid rgba(255,255,255,.12);
+  background:transparent;color:transparent;
+  font-size:12px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .2s;
+}
+.chk.done{background:linear-gradient(135deg,var(--gold),var(--gold2));border-color:transparent;color:#0a0800;}
+.h-emoji{font-size:22px;flex-shrink:0;}
+.h-info{flex:1;min-width:0;}
+.h-name{font-weight:600;font-size:14px;transition:all .2s;}
+.habit-row.done .h-name{color:var(--muted);text-decoration:line-through;}
+.h-streak{font-size:11px;color:var(--muted);margin-top:1px;}
+.time-btn{
+  background:rgba(255,255,255,.04);border:none;border-radius:8px;
+  padding:5px 9px;color:var(--dim);font-size:11px;
+  cursor:pointer;flex-shrink:0;font-family:'DM Sans',sans-serif;transition:all .2s;
+}
+.time-inp{
+  width:90px;padding:5px 8px;border-radius:8px;
+  border:1px solid var(--gold);background:var(--gold-bg);
+  color:var(--gold);font-size:12px;font-family:'DM Sans',sans-serif;
+}
+.time-inp:focus{outline:none;}
+
+.win-card{
+  margin-top:24px;text-align:center;
+  padding:26px;background:var(--gold-bg);
+  border:1px solid var(--gold-border);border-radius:16px;
+  animation:fadeUp .4s ease;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.win-icon{font-size:42px;margin-bottom:8px;}
+.win-title{font-family:'Playfair Display',serif;color:var(--gold);font-size:20px;font-weight:700;margin-bottom:4px;}
+.win-sub{color:var(--muted);font-size:13px;}
+
+/* NOTIFICATIONS PANEL */
+.rem-row{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 14px;margin-bottom:6px;
+  background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:12px;
+}
+.rem-info{flex:1;}
+.rem-name{font-weight:600;font-size:13px;}
+.rem-note{font-size:11px;color:var(--muted);margin-top:1px;}
+.rem-time{
+  background:var(--gold-bg);border:1px solid var(--gold-border);
+  border-radius:8px;padding:4px 9px;color:var(--gold);font-size:12px;font-weight:600;
+}
+.alert-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 13px;margin-bottom:5px;
+  background:rgba(201,162,39,.05);border:1px solid var(--gold-border);border-radius:10px;
+}
+.alert-txt{font-size:13px;}
+.alert-time{font-size:11px;color:var(--muted);}
+.empty{text-align:center;padding:40px 0;color:var(--muted);}
+.empty-ico{font-size:32px;margin-bottom:10px;}
+.empty-txt{font-size:13px;line-height:1.6;}
+
+/* AI PANEL */
+.ai-card{
+  background:rgba(255,255,255,.025);border:1px solid var(--border);
+  border-radius:16px;padding:20px;margin-bottom:16px;
+  display:flex;gap:12px;min-height:100px;
+}
+.ai-av{
+  width:38px;height:38px;flex-shrink:0;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;font-weight:900;color:#0a0800;
+}
+.ai-lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:7px;}
+.ai-msg{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:14px;line-height:1.75;color:#d0c8b8;
+}
+.ai-msg.loading{color:var(--muted);animation:pulse 1.8s ease-in-out infinite;font-family:'DM Sans',sans-serif;font-style:normal;font-size:13px;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.coach-btn{
+  width:100%;padding:14px;border-radius:12px;
+  background:var(--gold-bg);border:1px solid var(--gold-border);
+  color:var(--gold);font-family:'DM Sans',sans-serif;
+  font-weight:700;font-size:14px;cursor:pointer;margin-bottom:20px;transition:all .2s;
+}
+.coach-btn:disabled{opacity:.4;cursor:not-allowed;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.stat-card{
+  padding:16px 12px;border-radius:12px;
+  background:rgba(255,255,255,.025);border:1px solid var(--border);text-align:center;
+}
+.stat-ico{font-size:20px;margin-bottom:5px;}
+.stat-val{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--gold);}
+.stat-lbl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-top:2px;}
+
+/* RESET */
+.reset-btn{
+  display:block;margin:24px auto 0;
+  background:none;border:1px solid rgba(255,255,255,.07);
+  border-radius:20px;padding:8px 18px;
+  color:var(--muted);font-size:12px;cursor:pointer;
+  font-family:'DM Sans',sans-serif;transition:all .2s;
+}
+
+/* INSTALL BANNER */
+.install-banner{
+  position:fixed;bottom:calc(var(--safe-bottom) + 16px);
+  left:16px;right:16px;z-index:200;
+  background:#1a1a2e;border:1px solid var(--gold-border);
+  border-radius:16px;padding:14px 16px;
+  display:flex;align-items:center;gap:12px;
+  box-shadow:0 8px 32px rgba(0,0,0,.6);
+  animation:slideUp .3s ease;
+}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.install-ico{font-size:28px;flex-shrink:0;}
+.install-info{flex:1;}
+.install-title{font-weight:700;font-size:13px;margin-bottom:2px;}
+.install-sub{font-size:11px;color:var(--muted);}
+.install-btn{
+  padding:9px 16px;border-radius:20px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border:none;color:#0a0800;font-weight:700;font-size:12px;
+  cursor:pointer;white-space:nowrap;font-family:'DM Sans',sans-serif;
+}
+.install-close{
+  background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;
+  padding:0 4px;flex-shrink:0;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:2px;}
+::-webkit-scrollbar-thumb{background:var(--gold);}
+</style>
+</head>
+<body>
+
+<!-- ======== ONBOARDING ======== -->
+<div id="s-onboard" class="screen active">
+  <div class="logo">
+    <span class="logo-flame">🔥</span>
+    <h1 class="logo-title">A Habit Maker</h1>
+    <p class="logo-sub">Choose habits · Set times · Let AI guide you</p>
+  </div>
+
+  <div class="quote" id="quote-el"></div>
+
+  <div id="cats-wrap"></div>
+
+  <div class="cat-block">
+    <p class="sec-label">Custom</p>
+    <button class="custom-toggle" id="cust-toggle" onclick="toggleCust()">+ Add Your Own</button>
+    <div id="cust-form" style="display:none;margin-top:10px;">
+      <div class="custom-row">
+        <input class="custom-inp" id="cust-inp" placeholder="e.g. Cold shower, Language..." maxlength="40"/>
+        <button class="btn-add" onclick="addCust()">Add</button>
+        <button class="btn-cancel" onclick="toggleCust()">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:28px;">
+    <p class="sel-count" id="sel-count"></p>
+    <button class="start-btn" id="start-btn" onclick="goTrack()" disabled>Begin Your Journey →</button>
+  </div>
+</div>
+
+<!-- ======== TRACKER ======== -->
+<div id="s-track" class="screen">
+  <div class="hdr">
+    <div class="hdr-top">
+      <div>
+        <div class="hdr-date" id="hdr-date"></div>
+        <div class="hdr-title">A Habit Maker</div>
+      </div>
+      <div>
+        <div class="score-num" id="score-n">0/0</div>
+        <div class="score-lbl">Done Today</div>
+      </div>
+    </div>
+    <div class="prog-wrap"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" id="tab-t" onclick="showTab('t')">📋 Today</button>
+    <button class="tab" id="tab-n" onclick="showTab('n')">🔔 Alerts</button>
+    <button class="tab" id="tab-a" onclick="showTab('a')">✦ AI Coach</button>
+  </div>
+
+  <div class="scroll-area">
+    <!-- TODAY -->
+    <div class="panel on" id="p-t">
+      <div class="notif-banner" id="notif-bar">
+        <span>Turn on notifications to get habit reminders at the right time</span>
+        <button class="notif-enable" onclick="askNotif()">Enable Now</button>
+      </div>
+      <div id="habit-list"></div>
+      <div id="win-card" style="display:none;" class="win-card">
+        <div class="win-icon">🏆</div>
+        <div class="win-title">Perfect Day!</div>
+        <div class="win-sub">All habits done. You're unstoppable.</div>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="panel" id="p-n">
+      <p class="sec-label">Scheduled Reminders</p>
+      <div id="rem-list"></div>
+      <div id="alerts-sec" style="display:none;">
+        <p class="sec-label" style="margin-top:20px;">Recent Alerts</p>
+        <div id="alerts-list"></div>
+      </div>
+      <div class="empty" id="notif-empty" style="display:none;">
+        <div class="empty-ico">🔔</div>
+        <div class="empty-txt">Notifications will fire at your set times.<br/>Make sure to enable them above.</div>
+      </div>
+    </div>
+
+    <!-- AI -->
+    <div class="panel" id="p-a">
+      <div class="ai-card">
+        <div class="ai-av">✦</div>
+        <div style="flex:1;">
+          <div class="ai-lbl">AI Coach</div>
+          <div class="ai-msg" id="ai-msg">Tap below for personalized motivation.</div>
+        </div>
+      </div>
+      <button class="coach-btn" id="coach-btn" onclick="getCoaching()">✦ Get Coaching</button>
+      <div class="stats-grid" id="stats"></div>
+    </div>
+  </div>
+
+  <button class="reset-btn" onclick="resetApp()">↩ Change Habits</button>
+</div>
+
+<!-- INSTALL BANNER -->
+<div class="install-banner" id="install-banner" style="display:none;">
+  <div class="install-ico">📲</div>
+  <div class="install-info">
+    <div class="install-title">Install A Habit Maker</div>
+    <div class="install-sub">Add to home screen — works like a real app!</div>
+  </div>
+  <button class="install-btn" id="install-btn" onclick="doInstall()">Install</button>
+  <button class="install-close" onclick="document.getElementById('install-banner').style.display='none'">✕</button>
+</div>
+
+<script>
+// ========== DATA ==========
+const QUOTES=[
+  "Small steps every day lead to giant leaps over time.",
+  "You don't rise to your goals — you fall to your systems.",
+  "Discipline is choosing between what you want now and what you want most.",
+  "Consistency is the key that unlocks every door.",
+  "Your future self is watching you right now.",
+  "The secret of your future is hidden in your daily routine.",
+];
+const PRESETS=[
+  {id:"meditation",label:"Meditation",emoji:"🧘",time:"07:00",cat:"Mind"},
+  {id:"reading",label:"Reading",emoji:"📚",time:"21:00",cat:"Mind"},
+  {id:"journaling",label:"Journaling",emoji:"✍️",time:"22:00",cat:"Mind"},
+  {id:"gratitude",label:"Gratitude",emoji:"🙏",time:"20:00",cat:"Mind"},
+  {id:"exercise",label:"Exercise",emoji:"💪",time:"08:00",cat:"Body"},
+  {id:"walk",label:"Evening Walk",emoji:"🚶",time:"18:00",cat:"Body"},
+  {id:"water",label:"Drink Water",emoji:"💧",time:"09:00",cat:"Health"},
+  {id:"sleep",label:"Sleep Early",emoji:"🌙",time:"23:00",cat:"Health"},
+  {id:"nutrition",label:"Healthy Eating",emoji:"🥗",time:"12:00",cat:"Health"},
+  {id:"coding",label:"Coding Practice",emoji:"💻",time:"19:00",cat:"Skills"},
+  {id:"language",label:"Language Study",emoji:"🗣️",time:"17:00",cat:"Skills"},
+  {id:"breathwork",label:"Breathwork",emoji:"🌬️",time:"06:30",cat:"Mind"},
+];
+const CATS=["Mind","Body","Health","Skills"];
+
+// ========== STATE ==========
+let sel=[], habits=[], done={}, streaks={}, alertLog=[], timers=[];
+let swReg=null, notifPerm="default", deferredPrompt=null;
+
+// ========== INIT ==========
+window.addEventListener('load',()=>{
+  // SW
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').then(r=>{
+      swReg=r;
+      console.log('SW ready');
+    });
+  }
+  // Notif perm state
+  if('Notification' in window) notifPerm=Notification.permission;
+
+  // Quote
+  document.getElementById('quote-el').textContent=`"${QUOTES[Math.floor(Math.random()*QUOTES.length)]}"`;
+
+  // Build categories
+  const wrap=document.getElementById('cats-wrap');
+  CATS.forEach(cat=>{
+    const div=document.createElement('div');
+    div.className='cat-block';
+    div.innerHTML=`<p class="sec-label">${cat}</p><div class="chips" id="chips-${cat}"></div>`;
+    wrap.appendChild(div);
+    PRESETS.filter(h=>h.cat===cat).forEach(h=>{
+      const b=document.createElement('button');
+      b.className='chip'; b.id=`chip-${h.id}`;
+      b.innerHTML=`<span>${h.emoji}</span><span>${h.label}</span>`;
+      b.onclick=()=>toggleSel(h,b);
+      document.getElementById(`chips-${cat}`).appendChild(b);
+    });
+  });
+
+  // Date
+  refreshDate();
+});
+
+// Install prompt
+window.addEventListener('beforeinstallprompt', e=>{
+  e.preventDefault(); deferredPrompt=e;
+  document.getElementById('install-banner').style.display='flex';
+});
+window.addEventListener('appinstalled',()=>{
+  document.getElementById('install-banner').style.display='none';
+});
+function doInstall(){
+  if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt=null; document.getElementById('install-banner').style.display='none'; }
+}
+
+// ========== ONBOARDING ==========
+function toggleSel(h,btn){
+  const i=sel.findIndex(x=>x.id===h.id);
+  if(i>=0){
+    sel.splice(i,1);
+    btn.classList.remove('on');
+    btn.innerHTML=`<span>${h.emoji}</span><span>${h.label}</span>`;
+  } else {
+    sel.push({...h});
+    btn.classList.add('on');
+    btn.innerHTML=`<span>${h.emoji}</span><span>${h.label}</span><span>✓</span>`;
+  }
+  updateSelCount();
+}
+function updateSelCount(){
+  const n=sel.length;
+  document.getElementById('sel-count').textContent=n>0?`${n} habit${n!==1?'s':''} selected`:'';
+  document.getElementById('start-btn').disabled=n===0;
+}
+function toggleCust(){
+  const f=document.getElementById('cust-form');
+  f.style.display=f.style.display==='none'?'block':'none';
+  if(f.style.display==='block') document.getElementById('cust-inp').focus();
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){ const f=document.getElementById('cust-form'); if(f&&f.style.display!=='none') addCust(); }
+});
+function addCust(){
+  const inp=document.getElementById('cust-inp');
+  const v=inp.value.trim(); if(!v) return;
+  const id='c'+Date.now();
+  const h={id,label:v,emoji:'⭐',time:'10:00',cat:'Custom'};
+  sel.push(h);
+  let row=document.getElementById('chips-Custom');
+  if(!row){
+    const d=document.createElement('div');d.className='cat-block';
+    d.innerHTML=`<p class="sec-label">Custom</p><div class="chips" id="chips-Custom"></div>`;
+    document.getElementById('cats-wrap').appendChild(d);
+    row=document.getElementById('chips-Custom');
+  }
+  const b=document.createElement('button');
+  b.className='chip on';b.id=`chip-${id}`;
+  b.innerHTML=`<span>⭐</span><span>${v}</span><span>✓</span>`;
+  b.onclick=()=>{ const i=sel.findIndex(x=>x.id===id); if(i>=0){sel.splice(i,1);b.remove();updateSelCount();} };
+  row.appendChild(b);
+  inp.value=''; updateSelCount();
+}
+
+// ========== START ==========
+async function goTrack(){
+  if(sel.length===0) return;
+  habits=sel.map(h=>({...h}));
+  done={}; streaks={};
+  habits.forEach(h=>{done[h.id]=false;streaks[h.id]=0;});
+  // Ask notif permission FIRST before going to tracker
+  await askNotif();
+  // Go to tracker
+  document.getElementById('s-onboard').classList.remove('active');
+  document.getElementById('s-track').classList.add('active');
+  renderTracker();
+  scheduleAll();
+  getCoaching();
+}
+
+// ========== NOTIFICATIONS ==========
+async function askNotif(){
+  if(!('Notification' in window)) return;
+  if(notifPerm==='granted'){
+    document.getElementById('notif-bar') && (document.getElementById('notif-bar').style.display='none');
+    return;
+  }
+  if(notifPerm==='denied') return;
+  // Show native browser permission dialog
+  const perm=await Notification.requestPermission();
+  notifPerm=perm;
+  const bar=document.getElementById('notif-bar');
+  if(perm==='granted'){
+    if(bar) bar.style.display='none';
+    scheduleAll();
+    showToast('🔔 Notifications enabled!');
+  } else if(perm==='denied'){
+    if(bar) bar.innerHTML='<span>Notifications blocked. Enable in phone Settings → Browser → Notifications.</span>';
+  }
+}
+
+function scheduleAll(){
+  timers.forEach(t=>clearTimeout(t)); timers=[];
+  habits.forEach(h=>scheduleOne(h));
+}
+
+function scheduleOne(h){
+  if(notifPerm!=='granted') return;
+  const [hh,mm]=h.time.split(':').map(Number);
+  const now=new Date(), target=new Date();
+  target.setHours(hh,mm,0,0);
+  if(target<=now) target.setDate(target.getDate()+1);
+  const delay=target-now;
+
+  // Try via SW (works when app is in background)
+  if(swReg && swReg.active){
+    swReg.active.postMessage({
+      type:'SCHEDULE_NOTIFICATION',
+      title:`⏰ ${h.emoji} ${h.label}`,
+      body:`Time for your habit! Keep the streak alive 🔥`,
+      delay, tag:h.id
+    });
+  } else {
+    // Fallback: direct setTimeout (only when app is open)
+    const t=setTimeout(()=>{
+      new Notification(`⏰ ${h.emoji} ${h.label}`,{body:'Time for your habit! Keep the streak alive 🔥',icon:'icons/icon-192.png'});
+      pushAlert(`${h.emoji} Time for ${h.label}!`);
+    }, delay);
+    timers.push(t);
+  }
+}
+
+function pushAlert(txt){
+  const t=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  alertLog.unshift({txt,t});
+  alertLog=alertLog.slice(0,12);
+  renderAlerts();
+  updateTabLabel();
+}
+
+// ========== TRACKER RENDER ==========
+function refreshDate(){
+  const el=document.getElementById('hdr-date');
+  if(el) el.textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+}
+function renderTracker(){
+  refreshDate();
+  renderHabits();
+  renderReminders();
+  renderAlerts();
+  updateScore();
+  // Notif bar
+  const bar=document.getElementById('notif-bar');
+  if(notifPerm==='granted') bar.style.display='none';
+  else if(notifPerm==='denied') bar.innerHTML='<span>Notifications blocked. Go to phone Settings → Browser → Notifications to enable.</span>';
+}
+
+function renderHabits(){
+  const list=document.getElementById('habit-list');
+  list.innerHTML='';
+  habits.forEach(h=>{
+    const isDone=done[h.id];
+    const row=document.createElement('div');
+    row.className=`habit-row${isDone?' done':''}`;
+    row.id=`hr-${h.id}`;
+    row.innerHTML=`
+      <button class="chk${isDone?' done':''}" onclick="toggle('${h.id}')">✓</button>
+      <span class="h-emoji">${h.emoji}</span>
+      <div class="h-info">
+        <div class="h-name">${h.label}</div>
+        <div class="h-streak">🔥 ${streaks[h.id]||0} day streak</div>
+      </div>
+      <button class="time-btn" id="tb-${h.id}" onclick="editTime('${h.id}')">⏰ ${h.time}</button>
+    `;
+    list.appendChild(row);
+  });
+}
+
+function toggle(id){
+  done[id]=!done[id];
+  streaks[id]=done[id]?(streaks[id]||0)+1:Math.max(0,(streaks[id]||0)-1);
+  renderHabits();
+  updateScore();
+  const doneN=Object.values(done).filter(Boolean).length;
+  if(doneN>0&&doneN%3===0) getCoaching();
+}
+
+function updateScore(){
+  const d=Object.values(done).filter(Boolean).length, tot=habits.length;
+  document.getElementById('score-n').textContent=`${d}/${tot}`;
+  document.getElementById('prog').style.width=tot>0?`${(d/tot)*100}%`:'0%';
+  document.getElementById('win-card').style.display=(d===tot&&tot>0)?'block':'none';
+  updateStats();
+}
+
+function editTime(id){
+  const btn=document.getElementById(`tb-${id}`);
+  const h=habits.find(x=>x.id===id);
+  const inp=document.createElement('input');
+  inp.type='time'; inp.value=h.time; inp.className='time-inp';
+  inp.onblur=()=>saveTime(id,inp.value);
+  inp.onkeydown=e=>{ if(e.key==='Enter') inp.blur(); if(e.key==='Escape'){ renderHabits(); renderReminders(); } };
+  btn.replaceWith(inp); inp.focus();
+}
+function saveTime(id,v){
+  const h=habits.find(x=>x.id===id);
+  if(h&&v){ h.time=v; scheduleOne(h); }
+  renderHabits(); renderReminders();
+}
+
+function renderReminders(){
+  const list=document.getElementById('rem-list');
+  list.innerHTML='';
+  habits.forEach(h=>{
+    const row=document.createElement('div');
+    row.className='rem-row';
+    row.innerHTML=`<span style="font-size:22px">${h.emoji}</span><div class="rem-info"><div class="rem-name">${h.label}</div><div class="rem-note">Daily reminder</div></div><div class="rem-time">${h.time}</div>`;
+    list.appendChild(row);
+  });
+}
+
+function renderAlerts(){
+  const sec=document.getElementById('alerts-sec');
+  const list=document.getElementById('alerts-list');
+  if(alertLog.length===0){sec.style.display='none';return;}
+  sec.style.display='block'; list.innerHTML='';
+  alertLog.forEach(a=>{
+    const d=document.createElement('div'); d.className='alert-item';
+    d.innerHTML=`<span class="alert-txt">${a.txt}</span><span class="alert-time">${a.t}</span>`;
+    list.appendChild(d);
+  });
+}
+
+function updateStats(){
+  const d=Object.values(done).filter(Boolean).length, tot=habits.length;
+  const best=Math.max(0,...Object.values(streaks));
+  const pct=tot>0?Math.round((d/tot)*100):0;
+  document.getElementById('stats').innerHTML=`
+    <div class="stat-card"><div class="stat-ico">✅</div><div class="stat-val">${d}</div><div class="stat-lbl">Completed</div></div>
+    <div class="stat-card"><div class="stat-ico">⏳</div><div class="stat-val">${tot-d}</div><div class="stat-lbl">Remaining</div></div>
+    <div class="stat-card"><div class="stat-ico">🔥</div><div class="stat-val">${best}d</div><div class="stat-lbl">Best Streak</div></div>
+    <div class="stat-card"><div class="stat-ico">📊</div><div class="stat-val">${pct}%</div><div class="stat-lbl">Completion</div></div>
+  `;
+}
+
+// ========== TABS ==========
+function showTab(t){
+  ['t','n','a'].forEach(x=>{
+    document.getElementById(`tab-${x}`).classList.toggle('on',x===t);
+    document.getElementById(`p-${x}`).classList.toggle('on',x===t);
+  });
+  if(t==='a') updateStats();
+}
+function updateTabLabel(){
+  const n=document.getElementById('tab-n');
+  if(n) n.textContent=`🔔 Alerts${alertLog.length>0?` (${alertLog.length})`:''}`;
+}
+
+// ========== AI COACHING ==========
+async function getCoaching(){
+  const btn=document.getElementById('coach-btn');
+  const msg=document.getElementById('ai-msg');
+  btn.disabled=true;
+  msg.className='ai-msg loading'; msg.textContent='Thinking about your progress...';
+  const doneN=Object.values(done).filter(Boolean).length;
+  const doneNames=habits.filter(h=>done[h.id]).map(h=>h.label).join(', ');
+  const pendNames=habits.filter(h=>!done[h.id]).map(h=>h.label).join(', ');
+  const prompt=`You are a direct, warm habit coach. User tracks: ${habits.map(h=>h.label).join(', ')}.
+Today: ${doneN}/${habits.length} done${doneNames?', completed: '+doneNames:''}.${pendNames?' Pending: '+pendNames+'.':''}
+Write 2 punchy motivating sentences. Be specific. No emojis. No fluff.`;
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,messages:[{role:"user",content:prompt}]})
+    });
+    const data=await r.json();
+    const text=(data.content||[]).map(c=>c.text||'').join('');
+    msg.className='ai-msg'; msg.textContent=text||"Every habit you complete is a vote for who you want to become. Keep building.";
+  } catch{
+    msg.className='ai-msg'; msg.textContent="Every habit you complete today is a vote for the person you want to become. Keep building.";
+  }
+  btn.disabled=false;
+}
+
+// ========== TOAST ==========
+function showToast(txt){
+  const t=document.createElement('div');
+  t.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1a1a2e;border:1px solid var(--gold-border);border-radius:20px;padding:10px 20px;font-size:13px;color:var(--gold);z-index:999;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.5);';
+  t.textContent=txt; document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2500);
+}
+
+// ========== RESET ==========
+function resetApp(){
+  if(!confirm('Go back to habit selection?')) return;
+  timers.forEach(t=>clearTimeout(t)); timers=[];
+  alertLog=[]; sel=[]; habits=[]; done={}; streaks={};
+  document.querySelectorAll('.chip').forEach(c=>{
+    c.classList.remove('on');
+    const ck=c.querySelector('span:last-child');
+    if(ck&&ck.textContent==='✓') ck.remove();
+  });
+  const cust=document.getElementById('chips-Custom');
+  if(cust) cust.closest('.cat-block').remove();
+  updateSelCount(); showTab('t');
+  document.getElementById('s-track').classList.remove('active');
+  document.getElementById('s-onboard').classList.add('active');
+}
+
+// Date refresh every minute
+setInterval(refreshDate,60000);
+</script>
+</body>
+</html>
